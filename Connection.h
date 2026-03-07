@@ -7,7 +7,7 @@
 #include "TimeStamp.h"
 class Connection;
 using spConnection=std::shared_ptr<Connection>;
-class Connection:public std::enable_shared_from_this<Connection>
+class Connection:std::enable_shared_from_this<Connection>
 {
 private: 
     EventLoop* loop_;

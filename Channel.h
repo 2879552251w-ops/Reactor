@@ -17,6 +17,8 @@ private:
     std::function<void()> closecallback_;
     std::function<void()> errorcallback_;
     std::function<void()> writecallback_;
+
+    std::weak_ptr<void> tie_;
 public:
     Channel(EventLoop* loop,int fd);
     ~Channel();
@@ -42,4 +44,6 @@ public:
     void setclosecallback(std::function<void()>);
     void seterrorcallback(std::function<void()>);
     void setwritecallback(std::function<void()>);
+
+    void tie(const std::shared_ptr<void>& sp) {tie_=sp;}
 };

@@ -11,7 +11,9 @@ public:
 };
 */
 
-EchoServer::EchoServer(const std::string& ip,const uint16_t port,int subthreadnum,int wkthreadnum)
+EchoServer::EchoServer(const std::string& ip,
+                            const uint16_t port,
+                            int subthreadnum,int wkthreadnum)
         :tcpserver_(ip,port,subthreadnum),wktp_(wkthreadnum,"WORK")
 {
     tcpserver_.setcloseconnectioncb([](spConnection conn)

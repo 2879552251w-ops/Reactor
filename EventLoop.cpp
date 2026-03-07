@@ -18,11 +18,24 @@ public:
 IgnoreSigPipe initObj;   // 自动静态初始化，只执行一次
 }
 
+int creatEventFd()
+{
+    int fd=eventfd(0,EFD_NONBLOCK);
+    if(fd<0) 
+    {
+        printf("evenfd 创建失败\n");
+        exit(-1);
+    }
+    return fd;
+}
 
 EventLoop::EventLoop(bool ismainloop)
-    :weakupfd_(eventfd(0,EFD_NONBLOCK)),evch_(this,weakupfd_),inpending_(false),timerqueue_(this),ismainloop_(ismainloop),stop_(false)
+    :weakupfd_(creatEventFd()),
+    evch_(this,weakupfd_),
+    inpending_(false),
+    timerqueue_(this),
+    ismainloop_(ismainloop),stop_(false)
 {
-    if(weakupfd_<0) printf("evenfd 创建失败\n");
     evch_.setreadcallback([this]
     {
         uint64_t buf;
@@ -40,7 +53,7 @@ void EventLoop::loop()
     if(!ismainloop())
     runevery(8000000,[this]
     {
-        for(auto it=conns_.begin();it!=conns_.end();++it)
+        for(auto it=conns_.begin();it!=conns_.end();)
         {
             auto sp=(*it).second.lock();
             if(sp)
@@ -51,6 +64,11 @@ void EventLoop::loop()
                     it=conns_.erase(it);
                     sp->remove();
                 }
+                else ++it;
+            }
+            else
+            {
+                it=conns_.erase(it);
             }
         }
     }
@@ -70,7 +88,7 @@ void EventLoop::loop()
         {
             ch->handleevent();
         }
-        dopendingFunctors();
+        dopendingFunctors(); //在这里do，减少唤醒次数
     }
 }
 

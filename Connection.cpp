@@ -3,9 +3,13 @@
 #include "Current_Thread.h"
 
 Connection::Connection(EventLoop*loop,std::unique_ptr<Socket> sock)
-    :loop_(loop),connsock_(std::move(sock)),disconnect_(false),connchannel_(new Channel(loop_,connsock_->fd()))
+    :loop_(loop),
+    connsock_(std::move(sock)),
+    disconnect_(false),
+    connchannel_(new Channel(loop_,connsock_->fd()))
 {
     //printf("Conn in thread:%d\n",current_thread::getcurid());
+    connchannel_->tie(shared_from_this()); //may be deleted in the dispather
     printf("connection create %s",lasttime_.tostring().data());
     connchannel_->setreadcallback([this]
     {
